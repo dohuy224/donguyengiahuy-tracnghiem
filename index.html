@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Dược Lâm Sàng 1</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px 2px rgba(100, 100, 100, 0.1);
+            width: 600px;
+            max-width: 95%;
+            overflow: hidden;
+        }
+        .quiz-header {
+            padding: 2rem;
+            background-color: #2c3e50;
+            color: white;
+        }
+        .quiz-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .quiz-body {
+            padding: 2rem;
+        }
+        h3 {
+            margin: 0 0 1.5rem 0;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        ul li {
+            font-size: 1rem;
+            margin: 1rem 0;
+        }
+        ul li label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        ul li label:hover {
+            background-color: #f0f0f0;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .footer {
+            padding: 1rem 2rem;
+            background-color: #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button#reload {
+            background-color: #e74c3c;
+            display: none;
+        }
+        button#reload:hover {
+            background-color: #c0392b;
+        }
+        .result-message {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+        /* Style for showing correct/incorrect logic (optional for review mode) */
+        .correct-text { color: green; font-weight: bold; }
+        .wrong-text { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz">
+    <div class="quiz-header">
+        <h2 id="question-number">Câu hỏi 1/20</h2>
+    </div>
+    
+    <div class="quiz-body">
+        <h3 id="question">Nội dung câu hỏi sẽ hiện ở đây</h3>
+        <ul>
+            <li>
+                <label>
+                    <input type="radio" name="answer" id="a" class="answer">
+                    <span id="a_text">Đáp án A</span>
+                </label>
+            </li>
+            <li>
+                <label>
+                    <input type="radio" name="answer" id="b" class="answer">
+                    <span id="b_text">Đáp án B</span>
+                </label>
+            </li>
+            <li>
+                <label>
+                    <input type="radio" name="answer" id="c" class="answer">
+                    <span id="c_text">Đáp án C</span>
+                </label>
+            </li>
+            <li>
+                <label>
+                    <input type="radio" name="answer" id="d" class="answer">
+                    <span id="d_text">Đáp án D</span>
+                </label>
+            </li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <div id="score-display"></div>
+        <button id="submit">Tiếp tục</button>
+        <button id="reload" onclick="location.reload()">Làm lại</button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu câu hỏi được trích xuất từ hình ảnh
+    // Lưu ý: Đáp án đúng được suy luận dựa trên kiến thức Dược lý chuẩn. 
+    // Bạn nên đối chiếu lại với đáp án của giảng viên nếu có.
+    const quizData = [
+        {
+            question: "1. Đường dùng nào sau đây không có T1/2 hấp thu (hoặc coi như hấp thu tức thì)?",
+            a: "Đặt trực tràng",
+            b: "Đặt dưới lưỡi",
+            c: "Tiêm bắp",
+            d: "Tiêm tĩnh mạch",
+            correct: "d"
+        },
+        {
+            question: "2. Đường dùng nào sau đây có sinh khả dụng tuyệt đối bằng 1 (100%)?",
+            a: "Đặt dưới lưỡi",
+            b: "Tiêm bắp",
+            c: "Đặt trực tràng",
+            d: "Tiêm tĩnh mạch",
+            correct: "d"
+        },
+        {
+            question: "3. Trường hợp thuốc uống có sinh khả dụng > 80% có nghĩa là:",
+            a: "Có khả năng chấp nhận được",
+            b: "Có khả năng thâm nhập vào máu xấp xỉ đường tĩnh mạch",
+            c: "Khó đạt yêu cầu điều trị bệnh nặng",
+            d: "Không thể sử dụng bằng đường tĩnh mạch",
+            correct: "b"
+        },
+        {
+            question: "4. Đặc điểm của thuốc đặt trực tràng bao gồm, NGOẠI TRỪ:",
+            a: "Thuốc tránh được tác động của dịch vị và men tiêu hóa",
+            b: "Có thể dùng cho người khó uống",
+            c: "Sinh khả dụng của thuốc thường cao hơn đường uống",
+            d: "Thuốc không qua gan nên tránh được phá hủy tại gan (chỉ tránh được một phần)",
+            correct: "c" // Thực tế SKD trực tràng thường thất thường và thấp hơn uống
+        },
+        {
+            question: "6. Đặc điểm KHÔNG PHẢI của dạng thuốc dùng tại trực tràng:",
+            a: "50-70% không chuyển hóa lần đầu qua gan",
+            b: "Tránh được tác động của dịch vị",
+            c: "Khó bảo quản",
+            d: "Sinh khả dụng ổn định",
+            correct: "d" // SKD trực tràng rất thất thường (không ổn định)
+        },
+        {
+            question: "7. Tiêm trong da thường được áp dụng để:",
+            a: "Tiêm insulin",
+            b: "Thử dị ứng thuốc (test lẩy da)",
+            c: "Bù dịch",
+            d: "Vaccin ngừa bạch hầu",
+            correct: "b"
+        },
+        {
+            question: "8. Đường tiêm tĩnh mạch không áp dụng cho dạng thuốc nào:",
+            a: "Hoạt chất kích ứng cao",
+            b: "Ưu trương",
+            c: "Thể tích lớn",
+            d: "Dung dịch dầu",
+            correct: "d" // Dung dịch dầu tiêm tĩnh mạch gây tắc mạch
+        },
+        {
+            question: "9. Đường tiêm bắp không áp dụng cho dạng thuốc nào:",
+            a: "Dung dịch dầu",
+            b: "Hỗn dịch",
+            c: "Thuốc kích ứng cao (gây hoại tử cơ)",
+            d: "Thuốc tác dụng kéo dài",
+            correct: "c"
+        },
+        {
+            question: "12. Viên đặt dưới lưỡi có ưu điểm:",
+            a: "Được đưa thẳng vào vòng tuần hoàn",
+            b: "Có thể áp dụng cho hầu hết các nhóm thuốc",
+            c: "Bị ảnh hưởng bởi sự phá hủy của men chuyển hóa thuốc ở gan",
+            d: "A, B, C đều đúng",
+            correct: "a"
+        },
+        {
+            question: "13. Nhược điểm của viên đặt dưới lưỡi:",
+            a: "Một lượng thuốc bị mất đi do trôi xuống dạ dày",
+            b: "Giá thành đắt",
+            c: "Gây phản xạ nuốt",
+            d: "A, B, C đều đúng",
+            correct: "d"
+        },
+        {
+            question: "25. Ưu điểm của thuốc tiêm:",
+            a: "Tránh độc tính lên niêm mạc tiêu hóa",
+            b: "Áp dụng được cho hầu hết các hoạt chất",
+            c: "Không gây đau nhiều so với các đường khác",
+            d: "Hiếm khi nhiễm trùng",
+            correct: "a" // Các ý khác sai: Tiêm đau, dễ nhiễm trùng, hạn chế hoạt chất
+        },
+        {
+            question: "27. Trong tiếp cận PICO thì P là:",
+            a: "Nhóm bệnh nhân cần đánh giá (Patient/Problem)",
+            b: "Nhóm thuốc cần được đánh giá",
+            c: "Nhóm bệnh cần được đánh giá",
+            d: "Đơn thuốc cần được đánh giá",
+            correct: "a"
+        },
+        {
+            question: "28. Giai đoạn nào của thử nghiệm lâm sàng quyết định một thuốc có được đi tiếp hay không (thường là pha bản lề về hiệu quả):",
+            a: "Giai đoạn 4",
+            b: "Giai đoạn 2",
+            c: "Giai đoạn 3",
+            d: "Giai đoạn 1",
+            correct: "b" // GĐ2 đánh giá hiệu quả sơ bộ và an toàn trên người bệnh
+        },
+        {
+            question: "30. Trong tiếp cận PICO thì O (Outcome) là:",
+            a: "Chỉ tiêu đánh giá nào phù hợp trong nghiên cứu",
+            b: "Chỉ tiêu đánh giá nào phù hợp với can thiệp trong nghiên cứu",
+            c: "Chỉ tiêu đánh giá nào phù hợp với bệnh nhân",
+            d: "Tất cả các đáp án trên",
+            correct: "d"
+        },
+        {
+            question: "41. Ưu điểm của thuốc sử dụng đường uống:",
+            a: "Không bị ảnh hưởng bởi pH dịch vị",
+            b: "Không bị ảnh hưởng bởi men tiêu hóa ở ruột",
+            c: "An toàn hơn đường tiêm",
+            d: "Không chịu ảnh hưởng của quá trình chuyển hóa qua gan",
+            correct: "c"
+        },
+        {
+            question: "50. Trong tiếp cận PICO thì I (Intervention) là:",
+            a: "Thuốc điều trị nào cần đánh giá",
+            b: "Phác đồ điều trị nào cần đánh giá",
+            c: "Đối tượng bệnh cần được đánh giá",
+            d: "Cả A và B đều đúng",
+            correct: "d"
+        },
+        {
+            question: "51. Trong tiếp cận PICO thì C (Comparison) là:",
+            a: "Nhóm so sánh",
+            b: "Thuốc điều trị nào được lựa chọn để so sánh",
+            c: "Phác đồ điều trị nào được lựa chọn để so sánh",
+            d: "Tất cả các đáp án trên",
+            correct: "d"
+        },
+        {
+            question: "54. Chỉ tiêu lâm sàng còn được gọi là:",
+            a: "Chỉ tiêu cứng",
+            b: "Chỉ tiêu tử vong",
+            c: "Chỉ tiêu nhồi máu cơ tim",
+            d: "Chỉ tiêu mềm",
+            correct: "a" // Hard endpoints (tử vong, tai biến..) thường gọi là chỉ tiêu cứng
+        },
+        {
+            question: "56. Khi thức ăn ngăn cản sự tiếp xúc của thuốc với bề mặt ống tiêu hóa dẫn tới:",
+            a: "Giảm lượng thuốc vào máu",
+            b: "Tăng tác dụng của các thuốc tác dụng toàn thân",
+            c: "Tăng hấp thu",
+            d: "Không ảnh hưởng",
+            correct: "a"
+        }
+    ];
+
+    const quiz = document.getElementById('quiz');
+    const answerEls = document.querySelectorAll('.answer');
+    const questionEl = document.getElementById('question');
+    const questionNumEl = document.getElementById('question-number');
+    const a_text = document.getElementById('a_text');
+    const b_text = document.getElementById('b_text');
+    const c_text = document.getElementById('c_text');
+    const d_text = document.getElementById('d_text');
+    const submitBtn = document.getElementById('submit');
+    const reloadBtn = document.getElementById('reload');
+    const scoreDisplay = document.getElementById('score-display');
+
+    let currentQuiz = 0;
+    let score = 0;
+
+    loadQuiz();
+
+    function loadQuiz() {
+        deselectAnswers();
+
+        const currentQuizData = quizData[currentQuiz];
+
+        questionNumEl.innerText = `Câu hỏi ${currentQuiz + 1}/${quizData.length}`;
+        questionEl.innerText = currentQuizData.question;
+        a_text.innerText = currentQuizData.a;
+        b_text.innerText = currentQuizData.b;
+        c_text.innerText = currentQuizData.c;
+        d_text.innerText = currentQuizData.d;
+    }
+
+    function deselectAnswers() {
+        answerEls.forEach(answerEl => answerEl.checked = false);
+    }
+
+    function getSelected() {
+        let answer;
+        answerEls.forEach(answerEl => {
+            if(answerEl.checked) {
+                answer = answerEl.id;
+            }
+        });
+        return answer;
+    }
+
+    submitBtn.addEventListener('click', () => {
+        const answer = getSelected();
+        
+        if(answer) {
+            if(answer === quizData[currentQuiz].correct) {
+                score++;
+            }
+
+            currentQuiz++;
+
+            if(current
